@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>JAGOS 10.3.86</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>JAGOS 10.3.87</title>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08080b}*{box-sizing:border-box}
 #login,#main,#app{position:fixed;inset:0}#login{display:block;background:#0b0b0d}
@@ -53,8 +53,10 @@ body.hasDock #dock{display:grid}
 <dialog id="photoAutoMemoNotice" aria-labelledby="photoNoticeTitle" style="width:min(88vw,440px);padding:24px;border:1px solid #9a5a25;border-radius:22px;background:linear-gradient(145deg,#242126,#101013);color:#f5f5f7;box-shadow:0 24px 80px #000b;font:600 16px/1.7 system-ui">
 <div style="color:#ff912f;font-size:12px;letter-spacing:2px">JAGOS · NOTICE</div>
 <h2 id="photoNoticeTitle" style="font-size:22px;margin:8px 0 16px">공지사항</h2>
-<p style="margin:0 0 24px;font-size:18px">스케쥴사진 넣으면 자동으로 메모생성됩니다!</p>
-<div style="display:flex;gap:10px"><button id="photoNoticeOnce" type="button" style="flex:1;padding:13px 6px;border:0;border-radius:12px;background:#f57c16;color:#111;font:800 15px system-ui">이번에만 보기</button><button id="photoNoticeClose" type="button" style="flex:1;padding:13px 6px;border:1px solid #675039;border-radius:12px;background:#19191d;color:#fff;font:800 15px system-ui">닫기</button></div>
+<p style="margin:0 0 12px;font-size:18px">LIR에 사진 삽입 시 자동 입력됩니다.</p>
+<p style="margin:0 0 22px;color:#c9c6cd;font-size:13px">인식된 내용을 원본과 확인한 후 SAVE를 눌러주세요.</p>
+<label for="photoNoticeOnce" style="display:flex;align-items:center;gap:9px;margin:0 0 14px;font-size:14px;color:#eee;cursor:pointer;min-height:32px"><input id="photoNoticeOnce" type="checkbox" style="width:19px;height:19px;margin:0;accent-color:#f57c16;flex:0 0 19px">다시는 안 보기</label>
+<button id="photoNoticeClose" type="button" style="width:100%;padding:13px 6px;border:0;border-radius:12px;background:#f57c16;color:#111;font:800 15px system-ui">닫기</button>
 </dialog>
 <style>#photoAutoMemoNotice::backdrop{background:#000b;backdrop-filter:blur(4px)}</style>
 <script>
@@ -96,21 +98,27 @@ function dec(x,compressed=false){
   for(let i=0;i<decoded.length;i++)bytes[i]=decoded.charCodeAt(i);
   return new TextDecoder("utf-8").decode(compressed?window.pako.inflate(bytes):bytes);
 }
-const memo=dec(M,true),login=document.getElementById("login"),main=document.getElementById("main"),app=document.getElementById("app"),lf=document.getElementById("loginFrame"),af=document.getElementById("appFrame");
+function withShellCss(html,css){return html.replace(/<\/body>\s*<\/html>\s*$/i,()=>"<style id=\"jagos-shell-layout-10387\">"+css+"</style></body></html>");}
+const MEMO_SHELL_CSS="/* Equal-height memo toolbar, retaining the date controls and original click handlers. */\n#topControls .topActionRow{\n --memo-tool-h:clamp(38px,calc(42px * var(--ui)),48px);\n grid-template-columns:minmax(142px,1.9fr) repeat(3,minmax(0,1fr))!important;\n align-items:center!important;gap:4px!important;\n}\n#topControls .topActionRow>.jagosTopDateNav,\n#topControls .topActionRow>.topLiveSlot,\n#topControls .topActionRow>button:not(.topHiddenAction),\n#topControls .topActionRow>.topTeamControl{\n height:var(--memo-tool-h)!important;min-height:var(--memo-tool-h)!important;max-height:var(--memo-tool-h)!important;\n align-self:center!important;margin:0!important;box-sizing:border-box!important;\n}\n#topControls .jagosTopDateNav{grid-template-columns:28px minmax(0,1fr) 28px!important;gap:3px!important}\n#topControls .jagosTopDateNav>button,#topControls .jagosTopDateNav>.topDateSlot{\n height:var(--memo-tool-h)!important;min-height:var(--memo-tool-h)!important;max-height:var(--memo-tool-h)!important;\n border-radius:11px!important;box-sizing:border-box!important;align-self:center!important;\n}\n#topControls .jagosTopDateNav>.topDateSlot{font-size:clamp(10px,2.65vw,13px)!important;padding:0 2px!important}\n#topControls .topActionRow>.topLiveSlot,#topControls .topActionRow>button:not(.topHiddenAction){\n display:flex!important;align-items:center!important;justify-content:center!important;\n font-size:clamp(10px,2.8vw,13px)!important;letter-spacing:0!important;padding:0 2px!important;border-radius:11px!important;\n}\n#topControls .topActionRow>.topTeamControl{border-radius:11px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:0 3px!important;flex-direction:row!important}\n#topControls .topActionRow>.topTeamControl .teamControlSelect{min-width:0!important;width:auto!important;flex:1 1 0!important;height:calc(var(--memo-tool-h) - 8px)!important;font-size:clamp(10px,2.8vw,13px)!important}\n#topControls .topActionRow>.topTeamControl .teamControlLabel{font-size:clamp(9px,2.5vw,12px)!important;white-space:nowrap}\n@media(max-width:360px){\n #topControls .topActionRow{grid-template-columns:repeat(3,minmax(0,1fr))!important}\n #topControls .jagosTopDateNav{grid-column:1/-1;grid-template-columns:44px minmax(0,1fr) 44px!important}\n}\n";
+const DUTY_SHELL_CSS="/* Lock the schedule viewport, keeping the date grid and modal controls usable. */\nhtml,body{height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}\nbody>.app{height:100%;height:100dvh;min-height:0;max-height:100%;padding:0 8px 4px!important;display:flex;flex-direction:column;overflow:hidden}\nbody>.app>.card{margin:5px 0!important;flex:none}\nbody>.app>.card:not(.compactTopCard){flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}\nbody>.app>.card:not(.compactTopCard)>.current,\nbody>.app>.card:not(.compactTopCard)>.monthBar,\nbody>.app>.card:not(.compactTopCard)>.scheduleActions,\nbody>.app>.card:not(.compactTopCard)>.week{flex:0 0 auto}\n#calendar{flex:1 1 0;min-height:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(54px,1fr);overflow:auto;overscroll-behavior:contain;gap:5px;scrollbar-width:none}\n#calendar:has(.groupDay){grid-auto-rows:minmax(82px,1fr)}\n#calendar::-webkit-scrollbar{display:none}\n#calendar .day{height:100%;min-height:0!important;padding:5px 3px 10px!important}\n#calendar .day .code,#calendar .groupCommonCode{transform:none!important;margin-top:3px!important;padding:0!important;line-height:1.12!important}\n#calendar .dayOvertime{transform:none!important;margin-top:2px!important;line-height:1.1!important}\n#calendar .groupDiffs{margin-top:2px;gap:0}\n#calendar .groupDiff{line-height:1.07!important;font-size:clamp(7px,calc(8px * var(--font-scale)),10px)!important}\n#calendar .day::before{bottom:4px;left:7px;right:7px;height:3px}\n@media(max-height:760px){\n body>.app>.card{padding:8px!important}\n .compactTopCard .topHalfBox{padding:7px!important}\n .current{margin-bottom:4px}\n .monthBar{margin:3px 0 6px}\n .scheduleActions{margin-bottom:5px}\n .scheduleActions button{min-height:38px}\n .week div{padding:2px 0}\n #calendar{gap:4px}\n}\n";
+const memo=withShellCss(dec(M,true),MEMO_SHELL_CSS),login=document.getElementById("login"),main=document.getElementById("main"),app=document.getElementById("app"),lf=document.getElementById("loginFrame"),af=document.getElementById("appFrame");
 let currentView="login",authenticated=false,authUid="",authName="",authLoginId="";
 const accountBtn=document.getElementById("accountBtn");
 
-const PHOTO_NOTICE_VERSION='photo-auto-memos-20261118';
+const PHOTO_NOTICE_VERSION='lir-photo-auto-input-20261227';
 let photoNoticeShown=false;
 function showPhotoAutoMemoNotice(){
   if(photoNoticeShown)return;
   photoNoticeShown=true;
-  try{if(localStorage.getItem('jagos_dismissed_photo_notice')===PHOTO_NOTICE_VERSION)return;}catch(_){}
+  try{if(localStorage.getItem('jagos_dismissed_lir_notice')===PHOTO_NOTICE_VERSION)return;}catch(_){}
   const notice=document.getElementById('photoAutoMemoNotice');
   if(!notice)return;
-  const close=()=>notice.close();
-  document.getElementById('photoNoticeClose').onclick=close;
-  document.getElementById('photoNoticeOnce').onclick=()=>{try{localStorage.setItem('jagos_dismissed_photo_notice',PHOTO_NOTICE_VERSION);}catch(_){}close();};
+  const dontShow=document.getElementById('photoNoticeOnce');
+  dontShow.checked=false;
+  document.getElementById('photoNoticeClose').onclick=()=>{
+    if(dontShow.checked)try{localStorage.setItem('jagos_dismissed_lir_notice',PHOTO_NOTICE_VERSION);}catch(_){}
+    notice.close();
+  };
   notice.showModal();
 }
 
@@ -181,7 +189,7 @@ function showMain(explicit=true){ if(authenticated){openApp("memo");return;}
   currentView="main";login.style.display="none";app.style.display="none";main.style.display="block";setTimeout(sendViewState,0);
 }
 function sendAuthToSchedule(){try{af.contentWindow?.postMessage({type:"JAGOS_AUTH_CONTEXT",uid:authUid,name:authName},"*")}catch(_){}}
-function openApp(k){if(!["memo","schedule"].includes(k))return;restorePending=false;rememberView(k);main.style.display="none";currentView=k;syncDock();if(k==="memo"){app.style.display="none";login.style.display="block";setTimeout(sendViewState,0)}else{login.style.display="none";app.style.display="block";if(!af.srcdoc){af.onload=()=>{shareAppearance();sendAuthToSchedule();sendViewState()};af.srcdoc=dec(S)}else{sendAuthToSchedule();sendViewState()}}}
+function openApp(k){if(!["memo","schedule"].includes(k))return;restorePending=false;rememberView(k);main.style.display="none";currentView=k;syncDock();if(k==="memo"){app.style.display="none";login.style.display="block";setTimeout(sendViewState,0)}else{login.style.display="none";app.style.display="block";if(!af.srcdoc){af.onload=()=>{shareAppearance();sendAuthToSchedule();sendViewState()};af.srcdoc=withShellCss(dec(S),DUTY_SHELL_CSS)}else{sendAuthToSchedule();sendViewState()}}}
 function openAccountManagement(){
   if(normLoginId(authLoginId)!==normLoginId("대장")){alert("관리자 계정으로 로그인해 주세요.");return;}
   main.style.display="none";app.style.display="none";login.style.display="block";currentView="account";restorePending=false;rememberView("account");
