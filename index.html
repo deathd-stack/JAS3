@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>JAGOS 10.4.08</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>JAGOS 10.4.09</title>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08080b}*{box-sizing:border-box}
 #login,#main,#app{position:fixed;inset:0}#login{display:block;background:#0b0b0d}
@@ -89,7 +89,7 @@ THE SOFTWARE.
 </script>
 <script src="./jagos-memo-10.3.86-1.js" integrity="sha384-ckyjVlcgeTYgAx6BChVP1FfTuP1YWxU8QQr0bhdsQ0HNfG4KXl6KalnKWqWdWEvE"></script>
 <script src="./jagos-memo-10.3.86-2.js" integrity="sha384-lV0j+qdbmiJ/Vpl886KSsJvGRfjqPSAaC+/7uBR8OlTMj9ucdZEAjOxviqbk6NYI"></script>
-<script src="./jagos-memo-patch-10.4.08.js" integrity="sha384-pmxdcslT/p8DrsSvW7ThSB/+IvEj2IHrjrwWnGoOf9fkEzzU+t6D7f9avJYo14P6"></script>
+<script src="./jagos-memo-patch-10.4.09.js" integrity="sha384-9Z7hlXV9koIItCEhTO7+bveLJd4UTcJ/At/m9HK5Up2DCUrc7iGek/8AQpmRxoQ+"></script>
 <script>
 const M=window.__JAGOS_MEMO_PART_1+window.__JAGOS_MEMO_PART_2;
 delete window.__JAGOS_MEMO_PART_1;delete window.__JAGOS_MEMO_PART_2;
@@ -102,7 +102,7 @@ function dec(x,compressed=false){
 function withShellCss(html,css){return html.replace(/<\/body>\s*<\/html>\s*$/i,()=>"<style id=\"jagos-shell-layout-10387\">"+css+"</style></body></html>");}
 const MEMO_SHELL_CSS="/* Equal-height memo toolbar, retaining the date controls and original click handlers. */\n#topControls .topActionRow{\n --memo-tool-h:clamp(38px,calc(42px * var(--ui)),48px);\n grid-template-columns:minmax(142px,1.9fr) repeat(3,minmax(0,1fr))!important;\n align-items:center!important;gap:4px!important;\n}\n#topControls .topActionRow>.jagosTopDateNav,\n#topControls .topActionRow>.topLiveSlot,\n#topControls .topActionRow>button:not(.topHiddenAction),\n#topControls .topActionRow>.topTeamControl{\n height:var(--memo-tool-h)!important;min-height:var(--memo-tool-h)!important;max-height:var(--memo-tool-h)!important;\n align-self:center!important;margin:0!important;box-sizing:border-box!important;\n}\n#topControls .jagosTopDateNav{grid-template-columns:28px minmax(0,1fr) 28px!important;gap:3px!important}\n#topControls .jagosTopDateNav>button,#topControls .jagosTopDateNav>.topDateSlot{\n height:var(--memo-tool-h)!important;min-height:var(--memo-tool-h)!important;max-height:var(--memo-tool-h)!important;\n border-radius:11px!important;box-sizing:border-box!important;align-self:center!important;\n}\n#topControls .jagosTopDateNav>.topDateSlot{font-size:clamp(10px,2.65vw,13px)!important;padding:0 2px!important}\n#topControls .topActionRow>.topLiveSlot,#topControls .topActionRow>button:not(.topHiddenAction){\n display:flex!important;align-items:center!important;justify-content:center!important;\n font-size:clamp(10px,2.8vw,13px)!important;letter-spacing:0!important;padding:0 2px!important;border-radius:11px!important;\n}\n#topControls .topActionRow>.topTeamControl{border-radius:11px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:0 3px!important;flex-direction:row!important}\n#topControls .topActionRow>.topTeamControl .teamControlSelect{min-width:0!important;width:auto!important;flex:1 1 0!important;height:calc(var(--memo-tool-h) - 8px)!important;font-size:clamp(10px,2.8vw,13px)!important}\n#topControls .topActionRow>.topTeamControl .teamControlLabel{font-size:clamp(9px,2.5vw,12px)!important;white-space:nowrap}\n@media(max-width:360px){\n #topControls .topActionRow{grid-template-columns:repeat(3,minmax(0,1fr))!important}\n #topControls .jagosTopDateNav{grid-column:1/-1;grid-template-columns:44px minmax(0,1fr) 44px!important}\n}\n";
 const DUTY_SHELL_CSS="/* Lock the schedule viewport, keeping the date grid and modal controls usable. */\nhtml,body{height:100%!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}\nbody>.app{height:100%;height:100dvh;min-height:0;max-height:100%;padding:0 8px 4px!important;display:flex;flex-direction:column;overflow:hidden}\nbody>.app>.card{margin:5px 0!important;flex:none}\nbody>.app>.card:not(.compactTopCard){flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}\nbody>.app>.card:not(.compactTopCard)>.current,\nbody>.app>.card:not(.compactTopCard)>.monthBar,\nbody>.app>.card:not(.compactTopCard)>.scheduleActions,\nbody>.app>.card:not(.compactTopCard)>.week{flex:0 0 auto}\n#calendar{flex:1 1 0;min-height:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(54px,1fr);overflow:auto;overscroll-behavior:contain;gap:5px;scrollbar-width:none}\n#calendar:has(.groupDay){grid-auto-rows:minmax(82px,1fr)}\n#calendar::-webkit-scrollbar{display:none}\n#calendar .day{height:100%;min-height:0!important;padding:5px 3px 10px!important}\n#calendar .day .code,#calendar .groupCommonCode{transform:none!important;margin-top:3px!important;padding:0!important;line-height:1.12!important}\n#calendar .dayOvertime{transform:none!important;margin-top:2px!important;line-height:1.1!important}\n#calendar .groupDiffs{margin-top:2px;gap:0}\n#calendar .groupDiff{line-height:1.07!important;font-size:clamp(7px,calc(8px * var(--font-scale)),10px)!important}\n#calendar .day::before{bottom:4px;left:7px;right:7px;height:3px}\n@media(max-height:760px){\n body>.app>.card{padding:8px!important}\n .compactTopCard .topHalfBox{padding:7px!important}\n .current{margin-bottom:4px}\n .monthBar{margin:3px 0 6px}\n .scheduleActions{margin-bottom:5px}\n .scheduleActions button{min-height:38px}\n .week div{padding:2px 0}\n #calendar{gap:4px}\n}\n";
-const memo=withShellCss(window.jagosApplyMemo408(dec(M,true)),MEMO_SHELL_CSS),login=document.getElementById("login"),main=document.getElementById("main"),app=document.getElementById("app"),lf=document.getElementById("loginFrame"),af=document.getElementById("appFrame");
+const memo=withShellCss(window.jagosApplyMemo409(dec(M,true)),MEMO_SHELL_CSS),login=document.getElementById("login"),main=document.getElementById("main"),app=document.getElementById("app"),lf=document.getElementById("loginFrame"),af=document.getElementById("appFrame");
 let currentView="login",authenticated=false,authUid="",authName="",authLoginId="";
 const accountBtn=document.getElementById("accountBtn");
 
@@ -215,6 +215,11 @@ window.addEventListener("message",e=>{
     document.getElementById('startupStatus')?.remove();
     return;
   }
+  if(data.type==="JAGOS_BOOT_RETRY"&&e.source===lf.contentWindow){
+    const box=document.getElementById('startupStatus');
+    if(box){box.querySelector('span').textContent='앱 연결이 지연되고 있어요.';if(!box.querySelector('button')){const retry=document.createElement('button');retry.textContent='다시 연결';retry.onclick=()=>location.reload();box.appendChild(retry);}}
+    return;
+  }
   if(["JAGOS_AUTH_USER","JAGOS_AUTH_PROFILE","JAGOS_EXPLICIT_LOGOUT"].includes(data.type)&&e.source!==lf.contentWindow)return;
   if(data.type==="JAGOS_EXPLICIT_LOGOUT"){
     document.getElementById('photoAutoMemoNotice')?.close();
@@ -247,8 +252,8 @@ window.addEventListener("message",e=>{
     }
   }
 });
-lf.addEventListener('load',()=>document.getElementById('startupStatus')?.remove(),{once:true});
-setTimeout(()=>{const box=document.getElementById('startupStatus');if(box){box.querySelector('span').textContent='불러오기가 지연되고 있어요.';const retry=document.createElement('button');retry.textContent='다시 연결';retry.onclick=()=>location.reload();box.appendChild(retry);}},20000);
+// Keep startup cover until the iframe reports the actual authentication/profile result.
+setTimeout(()=>{const box=document.getElementById('startupStatus');if(box&&!box.querySelector('button')){box.querySelector('span').textContent='불러오기가 지연되고 있어요.';const retry=document.createElement('button');retry.textContent='다시 연결';retry.onclick=()=>location.reload();box.appendChild(retry);}},20000);
 const dock=document.getElementById('dock'),editTools=document.getElementById('editTools');
 function syncDock(){
   const visible=authenticated&&['memo','schedule','account'].includes(currentView);
@@ -329,8 +334,7 @@ editTools.onclick=e=>{
   else if(action!=='close'){lf.contentDocument.getElementById('jagosSettingsPanel').classList.remove('show');openApp('schedule');af.contentDocument.getElementById(action)?.click();}
 };
 lf.srcdoc=memo;
-let n=0;const t=setInterval(()=>{n++;try{const d=lf.contentDocument,ls=d&&d.getElementById("loginScreen"),as=d&&d.getElementById("accountStrip");
-if(ls&&as&&(getComputedStyle(ls).display==="none"||ls.getAttribute("aria-hidden")==="true")&&as.classList.contains("isVisible")){authenticated=true;try{sessionStorage.setItem("jagosSessionAuthenticated","1")}catch(_){}clearInterval(t);if(currentView==="login"||restorePending)restoreLastView()}}catch(e){}if(n>240)clearInterval(t)},500);
+
 </script>
 <script type="module" id="jagos-background-landing-push">
 import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
