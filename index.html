@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>JAGOS 10.4.31</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>JAGOS 10.4.33</title>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08080b}*{box-sizing:border-box}
 #login,#main,#app{position:fixed;inset:0}#login{display:block;background:#0b0b0d}
@@ -89,7 +89,7 @@ THE SOFTWARE.
 </script>
 <script src="./jagos-memo-10.3.86-1.js" integrity="sha384-ckyjVlcgeTYgAx6BChVP1FfTuP1YWxU8QQr0bhdsQ0HNfG4KXl6KalnKWqWdWEvE"></script>
 <script src="./jagos-memo-10.3.86-2.js" integrity="sha384-lV0j+qdbmiJ/Vpl886KSsJvGRfjqPSAaC+/7uBR8OlTMj9ucdZEAjOxviqbk6NYI"></script>
-<script src="./jagos-memo-patch-10.4.31.js" integrity="sha384-zXJrD1iRposPaQ9Vn4mqJITWk0YrUBs67Qzz0+Jn5hkg3PiQnbaoim+Qmf4HFp5u"></script>
+<script src="./jagos-memo-patch-10.4.33.js" integrity="sha384-NsrwQL48U2dW+ozqgaLsbr3gJSo+Y/i2fj8l3LZRwimooO3+1xI6YjzoGenkB0aI"></script>
 <script>
 let M=window.__JAGOS_MEMO_PART_1+window.__JAGOS_MEMO_PART_2;
 delete window.__JAGOS_MEMO_PART_1;delete window.__JAGOS_MEMO_PART_2;
@@ -127,7 +127,7 @@ function compactMemoStaticAssets(source){
   // Force a compact independent string rather than retaining slices of the 21 MB source.
   return new TextDecoder().decode(new TextEncoder().encode(source));
 }
-let memo=withShellCss(compactMemoStaticAssets(window.jagosApplyMemo431(dec(M,true))),MEMO_SHELL_CSS);M="";
+let memo=withShellCss(compactMemoStaticAssets(window.jagosApplyMemo433(dec(M,true))),MEMO_SHELL_CSS);M="";
 const login=document.getElementById("login"),main=document.getElementById("main"),app=document.getElementById("app"),lf=document.getElementById("loginFrame"),af=document.getElementById("appFrame");
 let currentView="login",authenticated=false,authUid="",authName="",authLoginId="";
 const accountBtn=document.getElementById("accountBtn");
@@ -391,7 +391,7 @@ let iframeIdToken = "";
 let messaging = null;
 let serviceWorkerRegistration = null;
 let unsubscribeMemos = null;
-let watchedKey = "";
+let watchedKey = "",innerLandingKey="";
 let latestFlights = [];
 let latestLandingSnapshot=null;
 const removedLandingMemoIds=new Set();
@@ -461,7 +461,7 @@ async function toggleLandingPush(){
   if(on){
     localStorage.setItem(ENABLED_KEY,'0');
     pushSettingsRevision++;
-    unsubscribeMemos?.();unsubscribeMemos=null;watchedKey='';lastRegisterSignature='';
+    unsubscribeMemos?.();unsubscribeMemos=null;watchedKey='';innerLandingKey='';lastRegisterSignature='';
     setPushStatus('착륙 알림 끄는 중…');
     try{await registerCurrentAssignments();}catch(error){setPushStatus('기기 소리는 꺼짐 · 서버 중지 재시도 중: '+error.message);}
   }else{
@@ -611,32 +611,50 @@ async function registerCurrentAssignments(sendTest = false) {
   }
 }
 
+function selectLandingKey(key){
+  if(watchedKey===key)return;
+  watchedKey=key;latestFlights=[];latestLandingSnapshot=null;
+  removedLandingMemoIds.clear();lastRegisterSignature="";
+}
+function acceptLandingSnapshot(key,snapshot){
+  if(watchedKey!==key)return;
+  pushSettingsRevision++;
+  latestLandingSnapshot=snapshot;
+  if(!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites){
+    const activeIds=new Set(snapshot.docs.filter(doc=>isLandingMemoActive(doc.data()||{})).map(doc=>doc.id));
+    for(const id of removedLandingMemoIds)if(!activeIds.has(id))removedLandingMemoIds.delete(id);
+  }
+  const flights=flightsFromSnapshot(snapshot),changed=flights.join(',')!==latestFlights.join(',');
+  latestFlights=flights;
+  const shouldTest=pendingTest;pendingTest=false;
+  if(changed||shouldTest||!lastRegisterSignature)registerCurrentAssignments(shouldTest).catch(error=>setPushStatus(error.message||"알림 등록 오류"));
+}
 function watchCurrentTeam() {
-  if (!currentUser || !pushEnabled()) return;
-  const team = currentTeam();
-  const day = kstDayKey();
-  const key = `${currentUser.uid}|${team}|${day}`;
-  if (!team || key === watchedKey) return;
-  unsubscribeMemos?.();
-  watchedKey = key;
-  latestFlights = [];
-  latestLandingSnapshot=null;
-  removedLandingMemoIds.clear();
-  lastRegisterSignature = "";
-  const memoQuery = query(collection(db, "memos"), where("team", "==", team), where("dayKey", "==", day));
-  unsubscribeMemos = onSnapshot(memoQuery, snapshot => {
-    if(watchedKey!==key)return;
-    pushSettingsRevision++;
-    latestLandingSnapshot=snapshot;
-    if(!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites){
-      const activeIds=new Set(snapshot.docs.filter(doc=>isLandingMemoActive(doc.data()||{})).map(doc=>doc.id));
-      for(const id of removedLandingMemoIds)if(!activeIds.has(id))removedLandingMemoIds.delete(id);
-    }
-    latestFlights = flightsFromSnapshot(snapshot);
-    const shouldTest = pendingTest;
-    pendingTest = false;
-    registerCurrentAssignments(shouldTest).catch(error => setPushStatus(error.message || "알림 등록 오류"));
-  }, error => setPushStatus(`배정 조회 실패: ${error.code || error.message}`));
+  if(!currentUser||!pushEnabled())return;
+  const team=currentTeam(),day=kstDayKey(),key=`${currentUser.uid}|${team}|${day}`;
+  if(!team||innerLandingKey===key||(key===watchedKey&&unsubscribeMemos))return;
+  unsubscribeMemos?.();unsubscribeMemos=null;
+  selectLandingKey(key);
+  const memoQuery=query(collection(db,"memos"),where("team","==",team),where("dayKey","==",day));
+  unsubscribeMemos=onSnapshot(memoQuery,snapshot=>{
+    if(innerLandingKey===key)return;
+    acceptLandingSnapshot(key,snapshot);
+  },error=>{
+    if(watchedKey===key){unsubscribeMemos=null;setPushStatus(`배정 조회 실패: ${error.code||error.message}`);}
+  });
+}
+function acceptInnerLandingMessage(event,data){
+  if(event.source!==document.getElementById("loginFrame")?.contentWindow||!currentUser||!pushEnabled())return;
+  const team=currentTeam(),day=kstDayKey(),key=`${currentUser.uid}|${team}|${day}`;
+  if(!team||data.uid!==currentUser.uid||String(data.team)!==team||data.day!==day)return;
+  if(data.type==="JAGOS_LANDING_WATCH_INACTIVE"){
+    if(innerLandingKey===key){innerLandingKey="";watchCurrentTeam();}
+    return;
+  }
+  if(!Array.isArray(data.docs)||data.docs.length>1000)return;
+  const docs=data.docs.filter(d=>typeof d.id==="string").map(d=>({id:d.id,data:()=>({hasIn:!!d.active,"INBOUND-CARRIER":String(d.carrier||"7C"),"INBOUND-7C":String(d.number||"")})}));
+  innerLandingKey=key;unsubscribeMemos?.();unsubscribeMemos=null;selectLandingKey(key);
+  acceptLandingSnapshot(key,{docs,metadata:{fromCache:false,hasPendingWrites:false},forEach:callback=>docs.forEach(callback)});
 }
 
 async function autoStartLandingPush(requestPermission = false) {
@@ -659,6 +677,9 @@ async function autoStartLandingPush(requestPermission = false) {
 
 window.addEventListener("message", event => {
   const data = event.data || {};
+  if(data.type==="JAGOS_LANDING_WATCH_SNAPSHOT"||data.type==="JAGOS_LANDING_WATCH_INACTIVE"){
+    acceptInnerLandingMessage(event,data);return;
+  }
   if(data.type==="JAGOS_LANDING_MEMOS_REMOVED"){
     if(event.source!==document.getElementById("loginFrame")?.contentWindow||!Array.isArray(data.ids)||!latestLandingSnapshot)return;
     const watchedIds=new Set(latestLandingSnapshot.docs.map(doc=>doc.id));
@@ -672,7 +693,7 @@ window.addEventListener("message", event => {
     return;
   }
   if (data.type === "JAGOS_MAIN_TEAM_CHANGED") {
-    watchedKey = "";
+    innerLandingKey="";watchedKey = "";
     lastRegisterSignature = "";
     if (currentUser) watchCurrentTeam();
     return;
@@ -700,7 +721,7 @@ onAuthStateChanged(auth, user => {
   if (!currentUser) {
     unsubscribeMemos?.();
     unsubscribeMemos = null;
-    watchedKey = "";
+    innerLandingKey="";watchedKey = "";
     setPushStatus("로그인 후 알림을 켤 수 있습니다.");
     return;
   }
@@ -708,19 +729,20 @@ onAuthStateChanged(auth, user => {
 });
 
 document.getElementById("loginFrame")?.addEventListener("load", () => {
+  innerLandingKey="";if(currentUser)watchCurrentTeam();
   let tries = 0;
   const timer = setInterval(() => {
     ensurePushSettingButton();
     if (++tries > 120) clearInterval(timer);
   }, 250);
 });
+setInterval(ensurePushSettingButton,5000);
 setInterval(() => {
-  ensurePushSettingButton();
   if (currentUser) {
     autoStartLandingPush(false);
     if(watchedKey) registerCurrentAssignments().catch(error=>setPushStatus(error.message || "알림 등록 재시도 중"));
   }
-}, 5000);
+}, 60000);
 </script>
 <!-- JAGOS OUTER BUILD v8.3.4 ACCOUNT MANAGEMENT LANDING -->
 </body></html>
