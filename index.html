@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>JAGOS 10.4.40</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>JAGOS 10.4.41</title>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08080b}*{box-sizing:border-box}
 #login,#main,#app{position:fixed;inset:0}#login{display:block;background:#0b0b0d}
@@ -89,7 +89,7 @@ THE SOFTWARE.
 </script>
 <script src="./jagos-memo-10.3.86-1.js" integrity="sha384-ckyjVlcgeTYgAx6BChVP1FfTuP1YWxU8QQr0bhdsQ0HNfG4KXl6KalnKWqWdWEvE"></script>
 <script src="./jagos-memo-10.3.86-2.js" integrity="sha384-lV0j+qdbmiJ/Vpl886KSsJvGRfjqPSAaC+/7uBR8OlTMj9ucdZEAjOxviqbk6NYI"></script>
-<script src="./jagos-memo-patch-10.4.40.js" integrity="sha384-7Lgv/6CMkiO1yC5LFFvenT1El8pZu77ocWKb8DfYN5u4fdBNpyohRTcoUZi9/dQv"></script>
+<script src="./jagos-memo-patch-10.4.41.js" integrity="sha384-hRo8cGYNi5aYrKLQviM0ZPvQlpwT8AOBUjldIIxTQNy9h1sv2akGIGg4k1LZfA1T"></script>
 <script>
 let M=window.__JAGOS_MEMO_PART_1+window.__JAGOS_MEMO_PART_2;
 delete window.__JAGOS_MEMO_PART_1;delete window.__JAGOS_MEMO_PART_2;
@@ -127,7 +127,7 @@ function compactMemoStaticAssets(source){
   // Force a compact independent string rather than retaining slices of the 21 MB source.
   return new TextDecoder().decode(new TextEncoder().encode(source));
 }
-let memo=withShellCss(compactMemoStaticAssets(window.jagosApplyMemo440(dec(M,true))),MEMO_SHELL_CSS);M="";
+let memo=withShellCss(compactMemoStaticAssets(window.jagosApplyMemo441(dec(M,true))),MEMO_SHELL_CSS);M="";
 const login=document.getElementById("login"),main=document.getElementById("main"),app=document.getElementById("app"),lf=document.getElementById("loginFrame"),af=document.getElementById("appFrame");
 let currentView="login",authenticated=false,authUid="",authName="",authLoginId="";
 const accountBtn=document.getElementById("accountBtn");
